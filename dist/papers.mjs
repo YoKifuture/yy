@@ -15,7 +15,7 @@ function asBase64(file) {
   });
 }
 
-export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
+export function connectPapers({api, add, draw, colors, saveJson, showModel, onLibrary}) {
   const dialog = byId('paper-dialog');
   const form = byId('paper-form');
   const field = name => form.elements.namedItem(name);
@@ -87,6 +87,12 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
     }
   }
 
+  function addPreview(parent, paper) {
+    const button = add(parent, 'button', '查看 3D 模型', 'secondary');
+    button.type = 'button';
+    button.addEventListener('click', () => showModel({kind: paper.template, name: paper.title, geometry: paper.geometry, input: paper.geometry}));
+  }
+
   function paperCard(parent, entry, subtitle) {
     const card = add(parent, 'article', '', 'candidate');
     const template = paperTemplates[entry.template];
@@ -95,8 +101,10 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
     const {length, width, height} = entry.geometry;
     add(card, 'p', `${length} × ${width} × ${height} mm · ${subtitle}`);
     add(card, 'p', entry.source);
-    downloadLinks(add(card, 'div', '', 'sim-actions'), 'api/papers/' + (entry.id.replace(/^paper-/, '')),
+    const actions = add(card, 'div', '', 'sim-actions');
+    downloadLinks(actions, 'api/papers/' + (entry.id.replace(/^paper-/, '')),
       [['model.mph', 'COMSOL 模型'], ['model.csv', '求解数据'], ['case.json', '复现记录']]);
+    addPreview(actions, entry);
   }
 
   async function refresh() {
@@ -218,6 +226,7 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
     ], null, template.metric, paper.template === 'mpp');
     const filename = paper.template === 'mpp' ? 'absorber' : 'side-branch';
     downloadLinks(byId('paper-downloads'), 'api/jobs/' + job.id, [[filename + '.mph', '下载 MPH'], [filename + '.csv', '下载 COMSOL 曲线']]);
+    addPreview(byId('paper-downloads'), paper);
     save.disabled = !comparison.passed || library.some(entry => entry.id === job.id);
   }
 

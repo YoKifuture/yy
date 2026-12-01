@@ -4,6 +4,7 @@ import {detectPeaks, parseSpectrum, spectralProfile} from './engineering.mjs';
 import {recommendStructures} from './structure-screen.mjs';
 import {averageAbsorption} from './slit-model.mjs';
 import {connectPapers} from './papers.mjs';
+import {connectModelView} from './model-view.mjs';
 
 const byId = id => document.getElementById(id);
 const names = {mpp: '浅背腔微穿孔板', porous: '刚性背衬多孔纤维层', 'quarter-wave': '四分之一波长直通道', coiled: '卷曲迷宫（单 U 形）'};
@@ -52,6 +53,7 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
   const live = {thin: null, duct: null};
   let track = 'thin';
   let thinChoice = null;
+  let thinPreview = null;
   let pending = false;
   let capabilities = {};
   let turn = 0;
@@ -67,7 +69,8 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
   const inputsFor = mode => mode === 'thin' ? thinInputs() : getInputs();
   const profileFor = ({low, high}) => spectralProfile(thinSpectrum, low, high);
   const ductProfileFor = ({low, high}) => spectralProfile(ductSpectrum(), low, high);
-  const papers = connectPapers({api, draw, add, colors, saveJson, onLibrary() { renderThin(); renderDuct(); }});
+  const showModel = connectModelView();
+  const papers = connectPapers({api, draw, add, colors, saveJson, showModel, onLibrary() { renderThin(); renderDuct(); }});
   const palette = {mpp: colors.accent, porous: colors.comparison, 'quarter-wave': '--chart-straight', coiled: '--chart-coiled'};
 
   function thinOptions(inputs, result) {
@@ -122,6 +125,9 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
     const job = live.thin && same(inputs, live.thin.inputs) ? live.thin : null;
     if (result.error && !items.length) add(area, 'p', '补齐工况后显示候选结构。', 'note');
     if (!items.some(item => item.id === thinChoice)) thinChoice = items[0]?.id ?? null;
+    const selected = items.find(item => item.id === thinChoice);
+    thinPreview = selected && {kind: selected.id, name: names[selected.id], input: inputs, geometry: selected.geometry};
+    byId('preview-thin').disabled = !thinPreview;
     const series = items.map(item => {
       const {id, geometry: g} = item;
       const preferred = id === screening?.priority;
@@ -166,6 +172,7 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
 
   function renderDuct() {
     const inputs = getInputs();
+    byId('preview-duct').disabled = !ductSelected();
     papers.renderMatches('duct', inputs, ductProfileFor(inputs));
     const active = live.duct && ductSelected()?.structure === 'helmholtz' && same(getInputs(), live.duct.inputs) ? live.duct : null;
     byId('submit-duct').disabled = !capabilities.solver || pending || ductSelected()?.structure !== 'helmholtz';
@@ -299,6 +306,11 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
     byId('show-' + mode).addEventListener('click', () => switchTrack(mode));
     byId('submit-' + mode).addEventListener('click', () => void solve(mode));
   }
+  byId('preview-thin').addEventListener('click', () => showModel(thinPreview));
+  byId('preview-duct').addEventListener('click', () => {
+    const selected = ductSelected();
+    if (selected) showModel({kind: selected.structure, name: selected.name, input: selected.inputs, geometry: selected.geometry});
+  });
   byId('chat-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!chatInput.value.trim() || send.disabled) return;

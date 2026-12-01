@@ -82,7 +82,7 @@
               <div id="thin-structure-screen"></div>
               <h3 class="selection-subhead">可选方案与吸声曲线</h3>
               <div class="candidate-grid" id="thin-candidates"></div>
-              <div class="sim-actions" id="thin-solver"><button id="submit-thin" class="primary" type="button" disabled>运行 COMSOL</button><button id="download-thin" class="secondary" type="button" disabled>导出选型报告</button><span id="thin-job-status" role="status"></span></div>
+              <div class="sim-actions" id="thin-solver"><button id="preview-thin" class="secondary" type="button" disabled>查看 3D 模型</button><button id="submit-thin" class="primary" type="button" disabled>运行 COMSOL</button><button id="download-thin" class="secondary" type="button" disabled>导出选型报告</button><span id="thin-job-status" role="status"></span></div>
               <div class="sim-actions" id="thin-artifacts"></div>
               <div id="thin-paper-options" hidden></div>
             </section>
@@ -126,7 +126,7 @@
               <div id="candidates" class="candidate-grid"></div>
               <p id="screening-note" class="note"></p>
               <div id="duct-paper-options" hidden></div>
-              <div class="sim-actions"><button type="button" class="secondary" id="download-selection" hidden>导出选型报告</button><span id="selected-structure" role="status"></span></div>
+              <div class="sim-actions"><button id="preview-duct" class="secondary" type="button" disabled>查看 3D 模型</button><button type="button" class="secondary" id="download-selection" hidden>导出选型报告</button><span id="selected-structure" role="status"></span></div>
             </section>
 
             <section id="verification" class="panel glass chart-panel verification-panel" aria-labelledby="verification-heading">
@@ -224,6 +224,22 @@
         <div id="paper-library" class="candidate-grid"></div>
       </section>
     </div>
+  </dialog>
+  <dialog id="model-dialog" class="dialog glass model-dialog" aria-labelledby="model-preview-title">
+    <div class="panel-head">
+      <div><h2 id="model-preview-title">结构预览</h2><p>参数化 3D 预览 · mm</p></div>
+      <form method="dialog"><button class="secondary quiet" value="close">关闭</button></form>
+    </div>
+    <canvas id="model-canvas" tabindex="0" aria-label="可旋转的三维结构模型" aria-describedby="model-controls-hint"></canvas>
+    <div class="sim-actions model-controls">
+      <button id="model-in" type="button" class="secondary">放大</button>
+      <button id="model-out" type="button" class="secondary">缩小</button>
+      <button id="model-reset" type="button" class="secondary">重置视角</button>
+      <button id="model-detail" type="button" class="secondary" aria-pressed="false" hidden></button>
+      <span id="model-controls-hint">拖动或用方向键旋转，滚轮缩放</span>
+    </div>
+    <dl id="model-preview-facts" class="model-facts"></dl>
+    <p id="model-preview-note" class="note"></p>
   </dialog>
 </body>
 </html>

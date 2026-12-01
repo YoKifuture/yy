@@ -360,6 +360,15 @@ input::placeholder { color: #7c96b3; }
 .dialog { color: var(--text); border-radius: 16px; width: min(455px, calc(100% - 28px)); padding: 20px; background-color: #182940; }
 .dialog::backdrop { background: #050b15a9; backdrop-filter: blur(4px); }
 .dialog p { color: var(--muted); font-size: .85rem; }
+.dialog.model-dialog { width: min(790px, calc(100% - 28px)); max-height: 90dvh; overflow: auto; }
+#model-canvas { display: block; width: 100%; height: clamp(220px, 51dvh, 510px); margin-top: 12px; border: 1px solid #90b9dd63; border-radius: 12px; cursor: grab; touch-action: none; background: radial-gradient(ellipse at center, #39748c30, transparent 70%), repeating-linear-gradient(0deg, #81aecd20 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, #81aecd20 0 1px, transparent 1px 24px), #0b1a2b; }
+#model-canvas.dragging { cursor: grabbing; }
+#model-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.model-controls { margin-top: 10px; }
+.model-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 8px; margin: 12px 0 0; }
+.model-facts div { padding: 7px 8px; border: 1px solid #a6c9ff34; border-radius: 7px; }
+.model-facts dt { color: var(--muted); font-size: .72rem; }
+.model-facts dd { margin: 3px 0 0; font-size: .82rem; overflow-wrap: anywhere; }
 .dialog.paper-dialog { width: min(920px, calc(100% - 28px)); max-height: 90dvh; overflow-y: auto; }
 .paper-workflow { display: grid; gap: 16px; }
 .paper-stage { min-width: 0; border-top: 1px solid #93b8d44c; padding-top: 13px; }
