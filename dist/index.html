@@ -169,7 +169,13 @@
     <div class="paper-workflow">
       <section class="paper-stage">
         <h3>读取论文</h3>
-        <div class="file-row"><label class="secondary upload">选择论文 PDF<input id="paper-file" type="file" accept=".pdf,application/pdf"></label><span id="paper-file-name">PDF 最大 10 MB</span></div>
+        <div class="file-row">
+          <button id="paper-choose-file" class="secondary" type="button" aria-describedby="paper-file-name paper-upload-help">选择论文 PDF</button>
+          <input id="paper-file" type="file" accept=".pdf,application/pdf" hidden>
+          <span id="paper-file-name" role="status">PDF 最大 10 MB</span>
+        </div>
+        <p id="paper-upload-help" class="note" hidden></p>
+        <a id="paper-local-link" class="download" href="http://127.0.0.1:8773/" target="_blank" rel="noopener" hidden>打开本机工作台</a>
         <div class="fields">
           <label>论文正文或摘录<textarea id="paper-text" rows="4" maxlength="90000" placeholder="没有 PDF 时粘贴原文。"></textarea></label>
           <label>希望复现的图表或结论<input id="paper-focus" maxlength="400" placeholder="例如图 4 的正入射吸声曲线"></label>

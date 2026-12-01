@@ -4,6 +4,7 @@ import {eligiblePaperDesigns, paperTemplates} from './paper-model.mjs';
 const byId = id => document.getElementById(id);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const metric = (value, unit) => value.toFixed(unit === 'α' ? 3 : 2) + (unit === 'α' ? '' : ' dB');
+const maxPdfBytes = 10_000_000;
 
 function asBase64(file) {
   return new Promise((resolve, reject) => {
@@ -24,7 +25,11 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
   const analyze = byId('paper-analyze');
   const run = byId('paper-run');
   const save = byId('paper-save');
+  const chooseFile = byId('paper-choose-file');
   const upload = byId('paper-file');
+  const fileStatus = byId('paper-file-name');
+  const uploadHelp = byId('paper-upload-help');
+  const localLink = byId('paper-local-link');
   const source = byId('paper-text');
   let capabilities = {};
   let library = [];
@@ -34,10 +39,21 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
   let selectedTemplate;
 
   function sync() {
+    const pdfReady = capabilities.paperPdf && capabilities.codex;
     analyze.disabled = extracting || running || !capabilities.codex
-      || (!source.value.trim() && (!capabilities.paperPdf || !upload.files[0]));
+      || (!source.value.trim() && (!pdfReady || !upload.files[0]));
     run.disabled = extracting || running || !capabilities.solver || !paperTemplates[field('template').value];
-    upload.disabled = extracting || !capabilities.paperPdf || !capabilities.codex;
+    chooseFile.disabled = extracting;
+    uploadHelp.hidden = !!pdfReady;
+    localLink.hidden = !!capabilities.papers;
+    if (pdfReady) {
+      uploadHelp.textContent = '';
+    } else {
+      uploadHelp.textContent = !capabilities.papers
+        ? '文件可在此选择。提取复现工况请打开已启动的本机工作台，再选择 PDF。'
+        : capabilities.codex ? '当前服务未启用 PDF 解析。可粘贴论文正文提取工况。'
+          : '当前服务未连接 Codex。可按原文手工填写复现工况。';
+    }
   }
 
   function renderGeometry(values = {}) {
@@ -133,8 +149,15 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
     if (verifiedJob) renderComparison(verifiedJob);
     void refresh();
   });
+  chooseFile.addEventListener('click', () => upload.click());
   upload.addEventListener('change', () => {
-    byId('paper-file-name').textContent = upload.files[0]?.name || 'PDF 最大 10 MB';
+    const file = upload.files[0];
+    if (file && (file.size === 0 || file.size > maxPdfBytes || (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)))) {
+      upload.value = '';
+      fileStatus.textContent = '请选择大小在 10 MB 以内的有效 PDF。';
+    } else {
+      fileStatus.textContent = file ? '已选择 ' + file.name : 'PDF 最大 10 MB';
+    }
     sync();
   });
   source.addEventListener('input', sync);
@@ -167,7 +190,6 @@ export function connectPapers({api, add, draw, colors, saveJson, onLibrary}) {
       const file = upload.files[0];
       const data = {text: source.value.trim(), focus: byId('paper-focus').value.trim()};
       if (!data.text && file) {
-        if (file.size > 10_000_000) throw new Error('PDF 最大为 10 MB。');
         data.pdf = await asBase64(file);
       }
       const draft = await api('papers/analyze', data, 100_000);
