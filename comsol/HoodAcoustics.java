@@ -86,13 +86,14 @@ public class HoodAcoustics {
     private static Model buildAbsorber(Properties settings, int mode) {
         Model model = ModelUtil.create("Absorber");
         model.label(mode == 1 ? "Microperforated panel - normal incidence.mph" : "Porous absorber - normal incidence.mph");
-        model.param().set("tubeL", "100[mm]");
+        model.param().set("tubeL", readNumber(settings, "tubeLength", 100) + "[mm]");
+        model.param().set("tubeH", readNumber(settings, "tubeHeight", 20) + "[mm]");
         model.param().set("airRho", "1.204[kg/m^3]");
         model.param().set("airC", "343[m/s]");
         var c = model.component().create(COMP, true);
         var geometry = c.geom().create(GEOM, 2);
         geometry.lengthUnit("m");
-        rectangle(model, "tube", "tubeL", "20[mm]", "0", "0");
+        rectangle(model, "tube", "tubeL", "tubeH", "0", "0");
         geometry.run();
         selectEnd(model, "inlet", "0[m]");
         selectEnd(model, "absorber", "tubeL");

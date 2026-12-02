@@ -5,7 +5,7 @@ import {join, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pipeline} from 'node:stream/promises';
 import {paperTemplates} from '../dist/paper-model.mjs';
-import {panelResponse} from '../dist/absorbers.mjs';
+import {panelResponse, THIN_BAND} from '../dist/absorbers.mjs';
 
 const pdfReader = fileURLToPath(new URL('./read-paper.py', import.meta.url));
 export const paperId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -68,7 +68,7 @@ export function preparePaper(data) {
   if (step < .01) throw bad('扫频步长应至少为 0.01 Hz。');
   if (template === 'mpp') {
     const pitch = hole * Math.sqrt(Math.PI / (4 * ratio));
-    if (stop > 2500 || ratio > .1 || plate + depth > height + 1e-8 || Math.min(length, width) < 5 * pitch
+    if (stop > THIN_BAND.high || ratio > .1 || plate + depth > height + 1e-8 || Math.min(length, width) < 5 * pitch
       || [start, stop].some(frequency => panelResponse(frequency, geometry) === null)) {
       throw bad('微穿孔板参数超出当前 Maa 模型、扫频或包络的适用条件。');
     }

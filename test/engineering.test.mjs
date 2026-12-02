@@ -8,6 +8,8 @@ import {thinEvidence} from './fixtures/thin-evidence.mjs';
 import {recommendStructures} from '../dist/structure-screen.mjs';
 import {comparePaperCurve, eligiblePaperDesigns} from '../dist/paper-model.mjs';
 import {preparePaper} from '../server/papers.mjs';
+import {modelGeometry} from '../dist/model-view.mjs';
+import {slitCellLayout} from '../dist/acoustic-geometry.mjs';
 
 test('parses range, mixed units and complete enclosure in the declared order', () => {
   const result = parseRequest('频段 0.6–1.2 kHz，包络 25×32×1.5 cm，最小孔径 0.5 mm');
@@ -125,4 +127,30 @@ test('only recommends the verified paper geometry in a compatible envelope and f
     assert.equal(eligiblePaperDesigns([entry], {...inputs, ...patch}, 'thin').length, 0);
   }
   assert.equal(eligiblePaperDesigns([{...entry, comparison: {passed: false}}], inputs, 'thin').length, 0);
+});
+
+test('opens a 5000 Hz sweep while filtering out hole sizes outside the Maa approximation', () => {
+  const input = {...THIN_SAMPLE, low: 3000, high: 5000, min: .3};
+  const analysis = evaluateThin(input);
+  assert.equal(analysis.panel.series.at(-1)[0], 5000);
+  assert(analysis.panel.geometry.hole < .5);
+  assert.equal(evaluateThin({...input, min: .5}).panel, null);
+});
+
+test('coiled and straight previews trace the designed sound path within the cell', () => {
+  const input = {...THIN_SAMPLE, wall: 1};
+  const candidates = recommendStructures(input, evaluateThin(input), 'thin').rankings.filter(item => item.id !== 'mpp');
+  assert.equal(candidates.length, 2);
+  for (const design of candidates) {
+    const g = design.geometry;
+    if (design.id === 'coiled') assert(g.run >= g.breadth);
+    const layout = slitCellLayout(g, input.wall, design.id === 'coiled');
+    const path = layout.route.slice(1).reduce((sum, point, index) =>
+      sum + Math.hypot(...point.map((value, axis) => value - layout.route[index][axis])), 0);
+    assert(Math.abs(path - g.pathMM) < 1e-8);
+    assert(layout.channels.every(([x, y, length, width]) => x >= 0 && y >= 0 && x + length <= g.cellLength && y + width <= g.cellWidth));
+    const scene = modelGeometry({kind: design.id, input, geometry: g}, true, true);
+    assert.deepEqual(scene.route, layout.route);
+    assert.equal(scene.bounds.length, g.cellLength);
+  }
 });

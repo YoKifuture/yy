@@ -1,5 +1,5 @@
 import {cleanInputs, cleanThin, fields, parseRequest, runThinTurn, runTurn} from './agent.mjs';
-import {evaluateThin, THIN_FIELDS} from './absorbers.mjs';
+import {evaluateThin, THIN_BAND, THIN_FIELDS} from './absorbers.mjs';
 import {detectPeaks, parseSpectrum, spectralProfile} from './engineering.mjs';
 import {recommendStructures} from './structure-screen.mjs';
 import {averageAbsorption} from './slit-model.mjs';
@@ -338,12 +338,12 @@ export function connectWorkbench({draw, add, addFacts, colors, getInputs, peak, 
       const spectrum = parseSpectrum(await file.text());
       if (active !== upload) return;
       thinSpectrum = spectrum;
-      thinPeak = detectPeaks(spectrum).find(peak => peak.low >= 100 && peak.high <= 2500);
-      const supported = {low: Math.max(100, spectrum[0][0]), high: Math.min(2500, spectrum.at(-1)[0])};
+      thinPeak = detectPeaks(spectrum).find(peak => peak.low >= THIN_BAND.low && peak.high <= THIN_BAND.high);
+      const supported = {low: Math.max(THIN_BAND.low, spectrum[0][0]), high: Math.min(THIN_BAND.high, spectrum.at(-1)[0])};
       const available = supported.high > supported.low;
       status.textContent = thinPeak ? file.name + ' · 主峰 ' + thinPeak.frequency + ' Hz'
         : available ? file.name + ' · 可用频段 ' + supported.low + '–' + supported.high + ' Hz'
-          : '频谱与薄型模型的 100–2500 Hz 适用范围无重叠。';
+          : `频谱与薄型模块的 ${THIN_BAND.low}–${THIN_BAND.high} Hz 范围无重叠。`;
       byId('apply-thin-peak').hidden = !thinPeak;
       if (available && ![thinInputs().low, thinInputs().high].some(Number.isFinite)) populate(thinForm, thinPeak || supported);
       renderThin();

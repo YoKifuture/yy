@@ -1,3 +1,6 @@
+import {THIN_BAND} from './absorbers.mjs';
+import {slitCellDimensions} from './acoustic-geometry.mjs';
+
 // Effective density and bulk modulus for a rigid slit (Stinson, JASA 89, 1991).
 // e^(iωt) convention. A uniform closed tube has Zin = -i Zc cot(kL).
 const speed = 343;
@@ -58,7 +61,7 @@ export function fitSlitAbsorbers(input, profile) {
   const {low, high, length, width, height, reserve, wall, min} = input;
   const gapLimit = height - reserve - 2 * wall;
   if (!Number.isFinite(reserve) || reserve < 0 || !Number.isFinite(wall) || !(wall > 0)
-    || !Number.isFinite(min) || !(min > 0) || gapLimit < min || low < 100 || high > 2500) return {};
+    || !Number.isFinite(min) || !(min > 0) || gapLimit < min || low < THIN_BAND.low || high > THIN_BAND.high) return {};
   const span = Math.max(length, width);
   const lateral = Math.min(length, width);
   const frequencyAt = index => index === 40 ? high : low + index * (high - low) / 40;
@@ -73,13 +76,11 @@ export function fitSlitAbsorbers(input, profile) {
       for (const frequency of tuning) {
         const pathMM = Math.PI * 500 / slitMedium(frequency, gap).waveNumber[0];
         for (const [id, folded] of [['quarter-wave', false], ['coiled', true]]) {
-          const openingLeg = wall + gap / 2;
-          const turn = folded ? breadth + wall : 0;
-          const run = (pathMM - openingLeg - turn) / (folded ? 2 : 1);
-          const cellLength = run + gap + 2 * wall + (folded ? breadth / 2 : 0);
-          const cellWidth = folded ? 2 * breadth + 3 * wall : breadth + 2 * wall;
+          const {run, cellLength, cellWidth} = slitCellDimensions({pathMM, gap, breadth, wall, folded});
           const wavelength = 343000 / high;
           if (run < gap || cellLength > span || cellWidth > lateral || Math.max(cellLength, cellWidth) >= wavelength) continue;
+          // Keep two distinguishable straight passages before applying the single-path bend approximation.
+          if (folded && run < breadth) continue;
           // The remainder of the rectangular face is rigid, including unused space at the array edges.
           const cells = Math.floor(span / cellLength) * Math.floor(lateral / cellWidth);
           const apertureRatio = Math.min(1, (cells * gap * breadth) / (span * lateral));

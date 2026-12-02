@@ -1,4 +1,5 @@
 const AIR = {speed: 343, density: 1.204, viscosity: 1.825e-5};
+export const THIN_BAND = Object.freeze({low: 100, high: 5000});
 export const THIN_FIELDS = Object.freeze(['low', 'high', 'length', 'width', 'height', 'min', 'reserve', 'resistivity', 'material', 'wall']);
 
 const alpha = (resistance, reactance) => 4 * resistance / ((1 + resistance) ** 2 + reactance ** 2);
@@ -41,7 +42,9 @@ export function evaluateThin(input) {
     if (!Number.isFinite(input[key])) return {error: `请补充${label}。`, focus: key};
     if (input[key] < 0 || (key !== 'reserve' && input[key] === 0)) return {error: `请检查${label}。`, focus: key};
   }
-  if (low < 100 || high > 2500 || high <= low) return {error: '薄型面板模板支持 100–2500 Hz，且终止频率应大于起始频率。', focus: 'high'};
+  if (low < THIN_BAND.low || high > THIN_BAND.high || high <= low) {
+    return {error: `薄型模块支持 ${THIN_BAND.low}–${THIN_BAND.high} Hz，终止频率需大于起始频率。`, focus: 'high'};
+  }
   if (Math.min(length, width) < 15 || height <= reserve || height > 100) {
     return {error: '模块长和宽各需至少 15 mm，总厚需大于安装预留且不超过 100 mm。', focus: 'height'};
   }

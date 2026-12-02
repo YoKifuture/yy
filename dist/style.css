@@ -360,15 +360,35 @@ input::placeholder { color: #7c96b3; }
 .dialog { color: var(--text); border-radius: 16px; width: min(455px, calc(100% - 28px)); padding: 20px; background-color: #182940; }
 .dialog::backdrop { background: #050b15a9; backdrop-filter: blur(4px); }
 .dialog p { color: var(--muted); font-size: .85rem; }
-.dialog.model-dialog { width: min(790px, calc(100% - 28px)); max-height: 90dvh; overflow: auto; }
-#model-canvas { display: block; width: 100%; height: clamp(220px, 51dvh, 510px); margin-top: 12px; border: 1px solid #90b9dd63; border-radius: 12px; cursor: grab; touch-action: none; background: radial-gradient(ellipse at center, #39748c30, transparent 70%), repeating-linear-gradient(0deg, #81aecd20 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, #81aecd20 0 1px, transparent 1px 24px), #0b1a2b; }
+.dialog.model-dialog { width: min(1450px, calc(100% - 26px)); max-height: 95dvh; overflow: auto; padding: clamp(12px, 2vw, 24px); }
+.model-dialog[open] { animation: model-arrive .23s ease-out; }
+@keyframes model-arrive { from { opacity: .4; transform: translateY(10px) scale(.987); } }
+.model-heading { padding-bottom: 13px; border-bottom: 1px solid #7fa5c74a; }
+.model-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, 255px); gap: 14px; align-items: stretch; margin-top: 13px; }
+.model-viewer { min-width: 0; }
+.model-stage { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; border: 1px solid #61c9e07a; background: radial-gradient(ellipse at 58% 38%, #22597177, transparent 69%), repeating-linear-gradient(0deg, #81aecd1b 0 1px, transparent 1px 26px), repeating-linear-gradient(90deg, #81aecd1b 0 1px, transparent 1px 26px), #091728; box-shadow: inset 0 0 70px #070e20ad; }
+.model-stage::after { content: ""; position: absolute; inset: 9px; pointer-events: none; opacity: .7; background: linear-gradient(#61c9e08f, #61c9e08f) left top / 23px 1px, linear-gradient(#61c9e08f, #61c9e08f) left top / 1px 23px, linear-gradient(#61c9e08f, #61c9e08f) right bottom / 23px 1px, linear-gradient(#61c9e08f, #61c9e08f) right bottom / 1px 23px; background-repeat: no-repeat; }
+#model-canvas { display: block; width: 100%; height: clamp(350px, 65dvh, 760px); cursor: grab; touch-action: none; }
 #model-canvas.dragging { cursor: grabbing; }
-#model-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.model-controls { margin-top: 10px; }
-.model-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr)); gap: 8px; margin: 12px 0 0; }
-.model-facts div { padding: 7px 8px; border: 1px solid #a6c9ff34; border-radius: 7px; }
+#model-canvas:focus-visible { outline: 2px solid #81efff; outline-offset: -3px; }
+.model-view-tools, .model-zoom-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.model-view-tools { margin-bottom: 8px; }
+.model-camera { margin: 8px 0 0; }
+.model-zoom-tools { margin-left: auto; }
+.model-view-tools button[aria-pressed=true] { background: #4eabb73e; border-color: #77c7da9f; }
+#model-zoom { position: absolute; left: 13px; bottom: 13px; color: #bef4ff; font: .78rem ui-monospace, Consolas, monospace; pointer-events: none; }
+.model-inspector { min-width: 0; border: 1px solid #8bb7dc42; border-radius: 12px; background: #6fb6d612; padding: 12px; }
+.model-inspector h3 { margin: 0; font-size: .91rem; }
+.model-facts { display: grid; gap: 7px; margin: 10px 0 0; }
+.model-facts div { padding: 7px 9px; border: 1px solid #a6c9ff34; border-radius: 7px; }
 .model-facts dt { color: var(--muted); font-size: .72rem; }
-.model-facts dd { margin: 3px 0 0; font-size: .82rem; overflow-wrap: anywhere; }
+.model-facts dd { margin: 3px 0 0; font: 600 .86rem ui-monospace, Consolas, system-ui, monospace; overflow-wrap: anywhere; }
+@media (max-width: 790px) {
+  .model-workspace { grid-template-columns: minmax(0, 1fr); }
+  #model-canvas { height: clamp(250px, 49dvh, 530px); }
+  .model-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .model-dialog[open] { animation: none; } }
 .dialog.paper-dialog { width: min(920px, calc(100% - 28px)); max-height: 90dvh; overflow-y: auto; }
 .paper-workflow { display: grid; gap: 16px; }
 .paper-stage { min-width: 0; border-top: 1px solid #93b8d44c; padding-top: 13px; }

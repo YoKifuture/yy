@@ -22,7 +22,7 @@ $java = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'HoodAcoustics.java') 
 $settingsPath = Join-Path $job 'job.properties'
 $settings = if (Test-Path -LiteralPath $settingsPath) {
     foreach ($line in Get-Content -LiteralPath $settingsPath) {
-        if ($line -notmatch '^(mode|hole|plate|depth|ratio|thickness|resistivity|length|duct|neck|neckLength|cavityLength|cavityHeight|start|stop|step)=(\d+(\.\d+)?([eE][+-]?\d+)?)$') {
+        if ($line -notmatch '^(mode|hole|plate|depth|ratio|thickness|resistivity|length|duct|neck|neckLength|cavityLength|cavityHeight|tubeLength|tubeHeight|start|stop|step)=(\d+(\.\d+)?([eE][+-]?\d+)?)$') {
             throw 'COMSOL job.properties contains an unsupported setting.'
         }
         'settings.setProperty("{0}", "{1}");' -f $Matches[1], $Matches[2]

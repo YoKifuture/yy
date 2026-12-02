@@ -8,6 +8,7 @@ import {randomUUID} from 'node:crypto';
 import {evaluate} from '../dist/engineering.mjs';
 import {evaluateThin, panelResponse, porousResponse} from '../dist/absorbers.mjs';
 import {comparePaperCurve} from '../dist/paper-model.mjs';
+import {ABSORBER_TUBE} from '../dist/acoustic-geometry.mjs';
 
 export function readSweep(csv, start, step, count) {
   const rows = csv.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('%'));
@@ -132,7 +133,7 @@ export function createSolver(bin) {
     const sweep = {start, stop, step, count};
     const mode = candidate === 'mpp' ? 1 : inputs.material === 'miki' ? 2 : 3;
     const {material, ...geometry} = fit.geometry;
-    return startJob(inputs, {...geometry, mode, start, stop, step}, sweep, candidate);
+    return startJob(inputs, {...geometry, ...ABSORBER_TUBE, mode, start, stop, step}, sweep, candidate);
   }
 
   function status(id) {
@@ -147,7 +148,7 @@ export function createSolver(bin) {
     if (active) return {error: '有一个求解任务正在运行，请稍后再试。', status: 409};
     const {template, geometry: g, sweep} = paper;
     const {start, stop, step} = sweep;
-    const params = template === 'mpp' ? {mode: 1, hole: g.hole, plate: g.plate, ratio: g.ratio, depth: g.depth}
+    const params = template === 'mpp' ? {...ABSORBER_TUBE, mode: 1, hole: g.hole, plate: g.plate, ratio: g.ratio, depth: g.depth}
       : {length: g.length, duct: g.duct, neck: g.neck, neckLength: g.neckLength, cavityLength: g.cavityLength, cavityHeight: g.cavityHeight};
     return startJob(null, {...params, start, stop, step}, sweep, template, paper);
   }
